@@ -729,7 +729,11 @@ const deleteIngress = async (project) => {
         this._app.log.error(`[k8s] Instance ${project.id} - error reading ingress: ${err.toString()} ${err.stack}`)
     }
     if (`${prefix}${project.safeName}` === serviceName) {
-        await this._k8sNetApi.deleteNamespacedIngress({ name: project.safeName, namespace: this._namespace })
+        try {
+            await this._k8sNetApi.deleteNamespacedIngress({ name: project.safeName, namespace: this._namespace })
+        } catch (err) {
+            this._app.log.error(`[k8s] Instance ${project.id} - error deleting ingress: ${err.toString()} ${err.stack}`)
+        }
         if (this._certManagerIssuer) {
             try {
                 await this._k8sApi.deleteNamespacedSecret({ name: project.safeName, namespace: this._namespace })
@@ -763,7 +767,11 @@ const deleteIngress = async (project) => {
                 this._app.log.error(`[k8s] Instance ${project.id} - error reading custom ingress: ${err.toString()} ${err.stack}`)
             }
             if (`${prefix}${project.safeName}` === serviceName) {
-                await this._k8sNetApi.deleteNamespacedIngress({ name: `${project.safeName}-custom`, namespace: this._namespace })
+                try {
+                    await this._k8sNetApi.deleteNamespacedIngress({ name: `${project.safeName}-custom`, namespace: this._namespace })
+                } catch (err) {
+                    this._app.log.error(`[k8s] Instance ${project.id} - error deleting custom ingress: ${err.toString()} ${err.stack}`)
+                }
                 if (this._customHostname?.certManagerIssuer || this._customHostname?.ingressAnnotations) {
                     try {
                         await this._k8sApi.deleteNamespacedSecret({ name: `${project.safeName}-custom`, namespace: this._namespace })
@@ -773,31 +781,6 @@ const deleteIngress = async (project) => {
                 }
             }
         }
-    }
-
-    // Note that, regardless, the main objective is to delete deployment (runnable)
-    // Even if some k8s resources like ingress or service are still not deleted (maybe because of
-    // k8s service latency), the most important thing is to get to deployment.
-    try {
-        await new Promise((resolve, reject) => {
-            let counter = 0
-            const pollInterval = setInterval(async () => {
-                try {
-                    await this._k8sNetApi.readNamespacedIngress({ name: project.safeName, namespace: this._namespace })
-                } catch (err) {
-                    clearInterval(pollInterval)
-                    resolve()
-                }
-                counter++
-                if (counter > this._k8sRetries) {
-                    clearInterval(pollInterval)
-                    this._app.log.error(`[k8s] Instance ${project.id} - timed out deleting ingress`)
-                    reject(new Error('Timed out to deleting Ingress'))
-                }
-            }, this._k8sDelay)
-        })
-    } catch (err) {
-        this._app.log.error(`[k8s] Instance ${project.id} - Ingress was not deleted: ${err.toString()}`)
     }
 }
 
