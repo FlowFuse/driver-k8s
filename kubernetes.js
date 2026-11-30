@@ -1084,59 +1084,6 @@ module.exports = {
         await deleteIngress(project)
 
         const prefix = project.safeName.match(/^[0-9]/) ? 'srv-' : ''
-        // let serviceName
-        // try {
-        //     const ingressObj = await this._k8sNetApi.readNamespacedIngress({ name: project.safeName, namespace: this._namespace })
-        //     serviceName = ingressObj?.spec?.rules[0].http.paths[0].backend.service.name
-        // } catch (err) {
-        //     this._app.log.error(`[k8s] Instance ${project.id} - error reading ingress: ${err.toString()} ${err.stack}`)
-        // }
-        // if (`${prefix}${safeName}` === serviceName) {
-        //     await this._k8sNetApi.deleteNamespacedIngress({ name: project.safeName, namespace: this._namespace })
-        //     if (this._certManagerIssuer) {
-        //         try {
-        //             await this._k8sApi.deleteNamespacedSecret({ name: project.safeName, namespace: this._namespace })
-        //         } catch (err) {
-        //             this._app.log.error(`[k8s] Instance ${project.id} - error deleting tls secret: ${err.toString()} ${err.stack}`)
-        //         }
-        //     } else if (this._projectIngressAnnotations) {
-        //         const hasCertManagerAnnotation = Object.keys(this._projectIngressAnnotations).some(key =>
-        //             key.startsWith('cert-manager.io/')
-        //         )
-        //         if (hasCertManagerAnnotation) {
-        //             try {
-        //                 await this._k8sApi.deleteNamespacedSecret({ name: project.safeName, namespace: this._namespace })
-        //             } catch (err) {
-        //                 this._app.log.error(`[k8s] Instance ${project.id} - error deleting tls secret: ${err.toString()} ${err.stack}`)
-        //             }
-        //         }
-        //     }
-        // } else {
-        //     this._app.log.info(`[k8s] Ingress for ${project.id} does not match service ${prefix}${project.safeName} != ${serviceName}`)
-        // }
-
-        // if (this._customHostname?.enabled) {
-        //     const customHostname = await project.getSetting('customHostname')
-        //     if (customHostname) {
-        //         let serviceName
-        //         try {
-        //             const ingressObj = await this._k8sNetApi.readNamespacedIngress({ name: `${project.safeName}-custom`, namespace: this._namespace })
-        //             serviceName = ingressObj?.spec?.rules[0].http.paths[0].backend.service.name
-        //         } catch (err) {
-        //             this._app.log.error(`[k8s] Instance ${project.id} - error reading custom ingress: ${err.toString()} ${err.stack}`)
-        //         }
-        //         if (`${prefix}${project.safeName}` === serviceName) {
-        //             await this._k8sNetApi.deleteNamespacedIngress({ name: `${project.safeName}-custom`, namespace: this._namespace })
-        //             if (this._customHostname?.certManagerIssuer || this._customHostname?.ingressAnnotations) {
-        //                 try {
-        //                     await this._k8sApi.deleteNamespacedSecret({ name: `${project.safeName}-custom`, namespace: this._namespace })
-        //                 } catch (err) {
-        //                     this._app.log.error(`[k8s] Instance ${project.id} - error deleting custom tls secret: ${err.toString()} ${err.stack}`)
-        //                 }
-        //             }
-        //         }
-        //     }
-        // }
 
         // Note that, regardless, the main objective is to delete deployment (runnable)
         // Even if some k8s resources like ingress or service are still not deleted (maybe because of
@@ -1241,66 +1188,10 @@ module.exports = {
      */
     remove: async (project) => {
         await deleteIngress(project)
-        // const prefix = project.safeName.match(/^[0-9]/) ? 'srv-' : ''
-        // try {
-        //     const ingressObj = await this._k8sNetApi.readNamespacedIngress({ name: project.safeName, namespace: this._namespace })
-        //     const serviceName = ingressObj?.spec?.rules[0].http.paths[0].backend.service.name
-        //     if (`${prefix}${project.safeName}` === serviceName) {
-        //         await this._k8sNetApi.deleteNamespacedIngress({ name: project.safeName, namespace: this._namespace })
-        //         if (this._certManagerIssuer) {
-        //             try {
-        //                 await this._k8sApi.deleteNamespacedSecret({ name: project.safeName, namespace: this._namespace })
-        //             } catch (err) {
-        //                 this._app.log.error(`[k8s] Instance ${project.id} - error deleting tls secret: ${err.toString()}`)
-        //             }
-        //         } else if (this._projectIngressAnnotations) {
-        //             const hasCertManagerAnnotation = Object.keys(this._projectIngressAnnotations).some(key =>
-        //                 key.startsWith('cert-manager.io/')
-        //             )
-        //             if (hasCertManagerAnnotation) {
-        //                 try {
-        //                     await this._k8sApi.deleteNamespacedSecret({ name: project.safeName, namespace: this._namespace })
-        //                 } catch (err) {
-        //                     this._app.log.error(`[k8s] Instance ${project.id} - error deleting tls secret: ${err.toString()}`)
-        //                 }
-        //             }
-        //         }
-        //     } else {
-        //         this._app.log.info(`[k8s] Ingress for ${project.id} does not match service ${prefix}${project.safeName} != ${serviceName}`)
-        //     }
-        // } catch (err) {
-        //     this._app.log.error(`[k8s] Instance ${project.id} - error deleting ingress: ${err.toString()}`)
-        // }
-        // if (this._customHostname?.enabled) {
-        //     const customHostname = await project.getSetting('customHostname')
-        //     if (customHostname) {
-        //         try {
-        //             const ingressObj = await this._k8sNetApi.readNamespacedIngress({ name: `${project.safeName}-custom`, namespace: this._namespace })
-        //             const serviceName = ingressObj?.spec?.rules[0].http.paths[0].backend.service.name
-        //             if (`${prefix}${project.safeName}` === serviceName) {
-        //                 await this._k8sNetApi.deleteNamespacedIngress({ name: `${project.safeName}-custom`, namespace: this._namespace })
-        //                 if (this._customHostname?.certManagerIssuer || this._customHostname?.ingressAnnotations) {
-        //                     try {
-        //                         await this._k8sApi.deleteNamespacedSecret({ name: `${project.safeName}-custom`, namespace: this._namespace })
-        //                     } catch (err) {
-        //                         this._app.log.error(`[k8s] Instance ${project.id} - error deleting custom tls secret: ${err.toString()}`)
-        //                     }
-        //                 }
-        //             } else {
-        //                 this._app.log.info(`[k8s] custom hostname ingress does not match service ${project.safeName} != ${serviceName}`)
-        //             }
-        //         } catch (err) {
-        //             this._app.log.error(`[k8s] Instance ${project.id} - error deleting custom ingress: ${err.toString()}`)
-        //         }
-        //     }
-        // }
+        const prefix = project.safeName.match(/^[0-9]/) ? 'srv-' : ''
 
         try {
-            if (project.safeName.match(/^[0-9]/)) {
-                await this._k8sApi.deleteNamespacedService({ name: 'srv-' + project.safeName, namespace: this._namespace })
-            } else {
-                await this._k8sApi.deleteNamespacedService({ name: project.safeName, namespace: this._namespace })
-            }
+            await this._k8sApi.deleteNamespacedService({ name: `${prefix}${project.safeName}`, namespace: this._namespace })
         } catch (err) {
             this._app.log.error(`[k8s] Instance ${project.id} - error deleting service: ${err.toString()}`)
         }
