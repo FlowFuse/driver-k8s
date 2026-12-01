@@ -140,15 +140,22 @@ test('admits only the instance, forge and ingress namespaces', () => {
     assert.deepEqual(policy.spec.podSelector, { matchLabels: { 'flowfuse.com/timeseries': 'abc123def456' } })
     assert.deepEqual(policy.spec.policyTypes, ['Ingress'])
     assert.equal(policy.spec.ingress.length, 1)
-    const allowed = policy.spec.ingress[0].from.map(f => f.namespaceSelector.matchLabels['kubernetes.io/metadata.name'])
+    const allowed = policy.spec.ingress[0]._from.map(f => f.namespaceSelector.matchLabels['kubernetes.io/metadata.name'])
     assert.deepEqual(allowed, ['instances', 'forge', 'ingress-nginx'])
     assert.deepEqual(policy.spec.ingress[0].ports, [{ protocol: 'TCP', port: 9000 }])
+})
+
+test('keeps the namespace selectors when the client serializes the policy', async () => {
+    const { ObjectSerializer } = await import('@kubernetes/client-node/dist/gen/models/ObjectSerializer.js')
+    const policy = resources.networkPolicy(team, database, options)
+    const sent = ObjectSerializer.serialize(policy, 'V1NetworkPolicy')
+    assert.equal(sent.spec.ingress[0].from.length, 3)
 })
 
 test('lists a namespace once when roles share it', () => {
     const shared = resources.resolveOptions({ domain: 'd', ingressNamespace: 'forge' }, { projectNamespace: 'forge', detectedNamespace: 'forge' })
     const policy = resources.networkPolicy(team, database, shared)
-    assert.equal(policy.spec.ingress[0].from.length, 1)
+    assert.equal(policy.spec.ingress[0]._from.length, 1)
 })
 
 test('addresses the service with its namespace for instances in other namespaces', () => {
