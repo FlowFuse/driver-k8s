@@ -91,7 +91,7 @@ These settings go under `driver.options.timeseries`:
 - `nodeSelector` node selector for the server pods (default not set)
 - `tolerations` tolerations for the server pods (default not set)
 - `instanceNamespace` namespace hosted instances run in, allowed by the NetworkPolicy (default `projectNamespace`)
-- `forgeNamespace` namespace FlowFuse runs in, allowed by the NetworkPolicy so it can ping servers and run backups (default the namespace of the pod's service account)
+- `forgeNamespace` namespace FlowFuse runs in, allowed by the NetworkPolicy so it can ping servers and run backups (default the namespace of the pod's service account, or `default` when it can't be read)
 - `ingressNamespace` namespace of the ingress controller, allowed by the NetworkPolicy (default `ingress-nginx`)
 - `readyTimeout` how long to wait for a server to answer `/ping`, in ms (default 300000)
 - `snapshotTimeout` how long to wait for a VolumeSnapshot to be taken, in ms (default 300000)

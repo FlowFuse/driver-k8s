@@ -152,6 +152,11 @@ test('keeps the namespace selectors when the client serializes the policy', asyn
     assert.equal(sent.spec.ingress[0].from.length, 3)
 })
 
+test('falls back to the default namespace for the forge when it cannot be detected', () => {
+    const resolved = resources.resolveOptions({ domain: 'd' }, { projectNamespace: 'flowforge' })
+    assert.equal(resolved.forgeNamespace, 'default')
+})
+
 test('lists a namespace once when roles share it', () => {
     const shared = resources.resolveOptions({ domain: 'd', ingressNamespace: 'forge' }, { projectNamespace: 'forge', detectedNamespace: 'forge' })
     const policy = resources.networkPolicy(team, database, shared)
