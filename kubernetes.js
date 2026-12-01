@@ -1881,7 +1881,12 @@ module.exports = {
         const pvc = await this._k8sApi.readNamespacedPersistentVolumeClaim({ name, namespace })
         if (timeseriesResources.parseQuantity(tier.storage) > timeseriesResources.parseQuantity(pvc.spec.resources.requests.storage)) {
             pvc.spec.resources.requests.storage = tier.storage
-            await this._k8sApi.replaceNamespacedPersistentVolumeClaim({ name, namespace, body: pvc })
+            try {
+                await this._k8sApi.replaceNamespacedPersistentVolumeClaim({ name, namespace, body: pvc })
+            } catch (err) {
+                // The API error carries the whole response; the Status message says why it was refused
+                throw new Error(`Volume could not grow to ${tier.storage}: ${timeseriesResources.apiErrorMessage(err)}`)
+            }
         }
         const deployment = await readTimeseriesDeployment(database)
         deployment.spec.template.spec.containers[0].resources = timeseriesResources.containerResources(tier)

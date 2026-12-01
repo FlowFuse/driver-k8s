@@ -244,3 +244,13 @@ test('state', async (t) => {
         assert.equal(resources.deploymentState({ spec: { replicas: 1 }, status: { conditions: [{ type: 'Progressing', status: 'False' }] } }), 'error')
     })
 })
+
+test('takes the Status message out of a Kubernetes API error', () => {
+    const err = new Error('HTTP-Code: 403 Message: Unknown API Status Code! Body: ... Headers: ...')
+    err.body = JSON.stringify({ kind: 'Status', message: 'only dynamically provisioned pvc can be resized' })
+    assert.equal(resources.apiErrorMessage(err), 'only dynamically provisioned pvc can be resized')
+    assert.equal(resources.apiErrorMessage(new Error('plain')), 'plain')
+    const unparsable = new Error('raw')
+    unparsable.body = 'not json'
+    assert.equal(resources.apiErrorMessage(unparsable), 'raw')
+})
