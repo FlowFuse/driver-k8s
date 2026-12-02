@@ -743,7 +743,6 @@ const timeseriesApi = timeseries.createApi(() => ({
     k8sApi: this._k8sApi,
     k8sAppApi: this._k8sAppApi,
     k8sNetApi: this._k8sNetApi,
-    k8sCustomApi: this._k8sCustomApi,
     app: this._app,
     options: this._app.config.driver.options?.timeseries || {}
 }))
@@ -795,7 +794,6 @@ module.exports = {
         this._k8sApi = kc.makeApiClient(k8s.CoreV1Api)
         this._k8sAppApi = kc.makeApiClient(k8s.AppsV1Api)
         this._k8sNetApi = kc.makeApiClient(k8s.NetworkingV1Api)
-        this._k8sCustomApi = kc.makeApiClient(k8s.CustomObjectsApi)
 
         // add retry logic to these functions
         wrapClient(this._k8sApi, [

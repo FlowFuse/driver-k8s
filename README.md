@@ -83,14 +83,12 @@ These settings go under `driver.options.timeseries`:
 - `domain` servers are exposed on `<id>.<domain>` (default `ts.` followed by the instance base domain)
 - `namespace` the namespace the servers run in, it must already exist (default `flowfuse-timeseries`)
 - `storageClass` StorageClass for the data volumes (default not set, uses the cluster default)
-- `snapshotClass` VolumeSnapshotClass used by backups (default not set, uses the cluster default)
 - `ingressClass` IngressClass for the servers (default not set)
 - `ingressAnnotations` extra Ingress annotations (default not set)
 - `tlsSecretName` TLS Secret for the Ingress, it must exist in the time-series namespace (default not set)
 - `nodeSelector` node selector for the server pods (default not set)
 - `tolerations` tolerations for the server pods (default not set)
 - `readyTimeout` how long to wait for a server to answer `/ping`, in ms (default 300000)
-- `snapshotTimeout` how long to wait for a VolumeSnapshot to be taken, in ms (default 300000)
 
 The FlowFuse service account needs these permissions in the time-series namespace:
 
@@ -99,7 +97,6 @@ The FlowFuse service account needs these permissions in the time-series namespac
 | `""` | `secrets`, `persistentvolumeclaims`, `services` | `create`, `get`, `update`, `delete` |
 | `apps` | `deployments` | `create`, `get`, `list`, `update`, `delete` |
 | `networking.k8s.io` | `ingresses` | `create`, `get`, `delete` |
-| `snapshot.storage.k8s.io` | `volumesnapshots` | `create`, `get`, `list`, `delete` |
 
 Expects to pick up K8s credentials from the environment
 

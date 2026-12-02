@@ -127,37 +127,6 @@ test('omits optional settings that are not configured', () => {
     assert.equal(resources.ingress(database, minimal).spec.ingressClassName, undefined)
 })
 
-test('snapshots', async (t) => {
-    await t.test('snapshot the server volume, labelled for the team and server', () => {
-        const snapshot = resources.volumeSnapshot(database, options, 'ts-teamhash1-20261118030000')
-        assert.equal(snapshot.apiVersion, 'snapshot.storage.k8s.io/v1')
-        assert.equal(snapshot.kind, 'VolumeSnapshot')
-        assert.equal(snapshot.metadata.namespace, 'flowfuse-timeseries')
-        assert.deepEqual(snapshot.metadata.labels, { 'flowfuse.com/component': 'timeseries', 'flowfuse.com/team': 'TeamHash1', 'flowfuse.com/timeseries': 'teamhash1' })
-        assert.deepEqual(snapshot.spec, { source: { persistentVolumeClaimName: 'ts-teamhash1' } })
-    })
-
-    await t.test('name the VolumeSnapshotClass only when one is configured', () => {
-        const snapshot = resources.volumeSnapshot(database, { ...options, snapshotClass: 'ebs-snapshots' }, 'name')
-        assert.equal(snapshot.spec.volumeSnapshotClassName, 'ebs-snapshots')
-    })
-
-    await t.test('are named after the server and the UTC time', () => {
-        assert.equal(resources.snapshotName(database, new Date('2026-11-18T03:04:05.678Z')), 'ts-teamhash1-20261118030405')
-    })
-
-    await t.test('are selected per server', () => {
-        assert.equal(resources.snapshotSelector(database), 'flowfuse.com/component=timeseries,flowfuse.com/timeseries=teamhash1')
-    })
-
-    await t.test('count as taken once they have a creation time or are ready', () => {
-        assert.equal(resources.snapshotTaken({}), false)
-        assert.equal(resources.snapshotTaken({ status: {} }), false)
-        assert.equal(resources.snapshotTaken({ status: { creationTime: '2026-11-18T03:00:00Z' } }), true)
-        assert.equal(resources.snapshotTaken({ status: { readyToUse: true } }), true)
-    })
-})
-
 test('rollout', async (t) => {
     await t.test('is ready once the pod runs the latest spec', () => {
         assert.equal(resources.deploymentReady({ metadata: { generation: 2 }, status: { observedGeneration: 2, updatedReplicas: 1, readyReplicas: 1 } }), true)
