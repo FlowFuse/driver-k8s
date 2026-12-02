@@ -74,25 +74,21 @@ AWS EKS specific annotation for ALB Ingress. or `openshift` to allow running on 
 ### Time-series databases
 
 The driver can run one QuestDB server per team for the FlowFuse time-series feature.
-Each server gets a Secret, PersistentVolumeClaim, Deployment, Service, NetworkPolicy and Ingress named `ts-<slug>`, in a namespace of its own that is never the forge or instance namespace.
-The Ingress exposes exactly `/ping`, `/write/v4` and `/read/v1`, with long WebSocket timeouts.
-The NetworkPolicy admits only the instance namespace, the forge namespace and the ingress controller namespace.
+Each server gets a Secret, PersistentVolumeClaim, Deployment, Service and Ingress named `ts-<id>`, where `<id>` is the lowercased team hashid, in a namespace of its own.
+The Ingress routes every path of `<id>.<domain>` to the server, and instances and devices reach it only through that host.
 PGWire and TCP ILP are disabled on the servers.
 
 These settings go under `driver.options.timeseries`:
 
-- `domain` required, servers are exposed on `<slug>.<domain>`
+- `domain` servers are exposed on `<id>.<domain>` (default `ts.` followed by the instance base domain)
 - `namespace` the namespace the servers run in, it must already exist (default `flowfuse-timeseries`)
 - `storageClass` StorageClass for the data volumes (default not set, uses the cluster default)
 - `snapshotClass` VolumeSnapshotClass used by backups (default not set, uses the cluster default)
 - `ingressClass` IngressClass for the servers (default not set)
-- `ingressAnnotations` extra Ingress annotations, these override the default `nginx.ingress.kubernetes.io/proxy-read-timeout` and `proxy-send-timeout` of 3600 seconds
+- `ingressAnnotations` extra Ingress annotations (default not set)
 - `tlsSecretName` TLS Secret for the Ingress, it must exist in the time-series namespace (default not set)
 - `nodeSelector` node selector for the server pods (default not set)
 - `tolerations` tolerations for the server pods (default not set)
-- `instanceNamespace` namespace hosted instances run in, allowed by the NetworkPolicy (default `projectNamespace`)
-- `forgeNamespace` namespace FlowFuse runs in, allowed by the NetworkPolicy so it can ping servers and run backups (default the namespace of the pod's service account, or `default` when it can't be read)
-- `ingressNamespace` namespace of the ingress controller, allowed by the NetworkPolicy (default `ingress-nginx`)
 - `readyTimeout` how long to wait for a server to answer `/ping`, in ms (default 300000)
 - `snapshotTimeout` how long to wait for a VolumeSnapshot to be taken, in ms (default 300000)
 
@@ -102,7 +98,7 @@ The FlowFuse service account needs these permissions in the time-series namespac
 |---|---|---|
 | `""` | `secrets`, `persistentvolumeclaims`, `services` | `create`, `get`, `update`, `delete` |
 | `apps` | `deployments` | `create`, `get`, `list`, `update`, `delete` |
-| `networking.k8s.io` | `ingresses`, `networkpolicies` | `create`, `get`, `delete` |
+| `networking.k8s.io` | `ingresses` | `create`, `get`, `delete` |
 | `snapshot.storage.k8s.io` | `volumesnapshots` | `create`, `get`, `list`, `delete` |
 
 Expects to pick up K8s credentials from the environment
