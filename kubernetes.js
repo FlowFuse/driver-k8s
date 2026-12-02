@@ -728,7 +728,8 @@ const deleteIngress = async (project) => {
     } catch (err) {
         this._app.log.error(`[k8s] Instance ${project.id} - error reading ingress: ${err.toString()} ${err.stack}`)
     }
-    if (`${prefix}${project.safeName}` === serviceName) {
+    const ownsIngress = `${prefix}${project.safeName}` === serviceName
+    if (ownsIngress) {
         try {
             await this._k8sNetApi.deleteNamespacedIngress({ name: project.safeName, namespace: this._namespace })
         } catch (err) {
@@ -782,6 +783,7 @@ const deleteIngress = async (project) => {
             }
         }
     }
+    return ownsIngress
 }
 
 // functions to wrap k8s api functions in retry logic
@@ -1064,7 +1066,7 @@ module.exports = {
         cachedProject.state = 'stopping'
         await this._projects.set(project.id, cachedProject)
 
-        await deleteIngress(project)
+        const ingressDeleted = await deleteIngress(project)
 
         const prefix = project.safeName.match(/^[0-9]/) ? 'srv-' : ''
 
@@ -1073,6 +1075,10 @@ module.exports = {
         // k8s service latency), the most important thing is to get to deployment.
         try {
             await new Promise((resolve, reject) => {
+                if (!ingressDeleted) {
+                    resolve()
+                    return
+                }
                 let counter = 0
                 const pollInterval = setInterval(async () => {
                     try {
