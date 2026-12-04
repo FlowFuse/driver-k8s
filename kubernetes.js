@@ -4,6 +4,7 @@ const FormData = require('form-data')
 const _ = require('lodash')
 const awsEFS = require('./lib/aws-efs.js')
 const { WebSocket } = require('ws')
+const timeseries = require('./lib/timeseries.js')
 
 const {
     deploymentTemplate,
@@ -804,6 +805,14 @@ const wrapClient = (api, funcs, driver) => {
         api[f.name] = function () { return retry(driver, api, originalFunc, arguments, driver._k8sDelay, driver._k8sRetries) }
     }
 }
+
+const timeseriesApi = timeseries.createApi(() => ({
+    k8sApi: this._k8sApi,
+    k8sAppApi: this._k8sAppApi,
+    k8sNetApi: this._k8sNetApi,
+    app: this._app,
+    options: this._app.config.driver.options?.timeseries || {}
+}))
 
 module.exports = {
     /**
@@ -1652,6 +1661,8 @@ module.exports = {
             throw err
         }
     },
+
+    ...timeseriesApi,
 
     // Broker Agent
     startBrokerAgent: async (broker) => {
