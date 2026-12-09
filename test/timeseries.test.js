@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 
 const resources = require('../lib/timeseries.js')
 
-const database = { Team: { hashid: 'TeamHash1' }, image: null }
+const database = { Team: { hashid: 'TeamHash1' } }
 const size = { cpu: '1', memory: '2Gi', storage: '20Gi' }
 const credentials = { username: 't_teamhash1', password: 'http-SECRET-1' }
 const options = resources.resolveOptions({
@@ -80,11 +80,10 @@ test('disables PGWire and TCP ILP and exposes only the HTTP and health ports', (
     assert.ok(!JSON.stringify(container).includes('8812'))
 })
 
-test('uses the requested image, then the database image, then the default', () => {
-    const image = (db, requested) => resources.deployment(db, options, size, requested).spec.template.spec.containers[0].image
-    assert.equal(image(database), 'questdb/questdb:10.2.0')
-    assert.equal(image({ ...database, image: 'q:1' }), 'q:1')
-    assert.equal(image({ ...database, image: 'q:1' }, 'q:2'), 'q:2')
+test('uses the requested image, then the default', () => {
+    const image = requested => resources.deployment(database, options, size, requested).spec.template.spec.containers[0].image
+    assert.equal(image(), resources.DEFAULT_IMAGE)
+    assert.equal(image('q:2'), 'q:2')
 })
 
 test('requests the size storage from the configured StorageClass', () => {

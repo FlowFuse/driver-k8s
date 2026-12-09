@@ -81,6 +81,8 @@ PGWire and TCP ILP are disabled on the servers.
 These settings go under `driver.options.timeseries`:
 
 - `domain` servers are exposed on `<id>.<domain>` (default `ts.` followed by the instance base domain)
+- `image` the QuestDB image new servers run (default `questdb/questdb:10.2.0`)
+- `size` the size of every server, `{ cpu, memory, storage }` where `storage` is the data volume (default `{ cpu: 1, memory: 2Gi, storage: 20Gi }`)
 - `namespace` the namespace the servers run in, it must already exist (default `flowfuse-timeseries`)
 - `storageClass` StorageClass for the data volumes (default not set, uses the cluster default)
 - `ingressClass` IngressClass for the servers (default not set)
