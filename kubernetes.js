@@ -1002,6 +1002,14 @@ module.exports = {
                     }
                 }
             }
+
+            if (this._app.config.timeseries?.enabled) {
+                try {
+                    await timeseriesApi.reconcileTimeseriesIngresses()
+                } catch (err) {
+                    this._app.log.warn(`[k8s] Could not update the time-series ingresses: ${err.message}`)
+                }
+            }
         }, Math.floor(1000 + (Math.random() * 5))) // space this out so if 2 instances running they shouldn't run at the same time
 
         // need to work out what we can expose for K8s
