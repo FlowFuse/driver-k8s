@@ -170,3 +170,71 @@ test('state', async (t) => {
         assert.equal(resources.deploymentState({ spec: { replicas: 1 }, status: { conditions: [{ type: 'Progressing', status: 'False' }] } }), 'error')
     })
 })
+
+test('ingress sync', async (t) => {
+    // A fake networking client holding Ingress objects by name
+    function fakeCluster (settings = {}) {
+        const ingresses = new Map()
+        const calls = { replace: 0 }
+        const conflict = () => Object.assign(new Error('exists'), { code: 409 })
+        const k8sNetApi = {
+            createNamespacedIngress: async ({ body }) => {
+                if (ingresses.has(body.metadata.name)) throw conflict()
+                ingresses.set(body.metadata.name, structuredClone(body))
+            },
+            readNamespacedIngress: async ({ name }) => structuredClone(ingresses.get(name)),
+            replaceNamespacedIngress: async ({ name, body }) => {
+                calls.replace++
+                ingresses.set(name, structuredClone(body))
+            }
+        }
+        const deployments = [{ metadata: { labels: { 'flowfuse.com/team': 'TeamHash1' } } }, { metadata: { labels: { 'flowfuse.com/team': 'TeamHash2' } } }]
+        const k8sAppApi = { listNamespacedDeployment: async () => ({ items: deployments }) }
+        const warnings = []
+        const context = {
+            k8sNetApi,
+            k8sAppApi,
+            app: { config: { domain: 'example.com', base_url: 'https://forge.example.com' }, log: { warn: (m) => warnings.push(m), error: () => {} } },
+            options: settings
+        }
+        const api = resources.createApi(() => context)
+        return { api, ingresses, calls, context, warnings }
+    }
+
+    await t.test('applies a later tlsSecretName to an existing ingress', async () => {
+        const { api, ingresses, context } = fakeCluster({ ingressClass: 'traefik' })
+        await k8sCreate(context, database)
+        assert.equal(ingresses.get('ts-teamhash1').spec.tls, undefined)
+
+        context.options = { ingressClass: 'traefik', tlsSecretName: 'ts-wildcard', ingressAnnotations: { a: 'b' } }
+        await api.reconcileTimeseriesIngresses()
+        const updated = ingresses.get('ts-teamhash1')
+        assert.deepEqual(updated.spec.tls, [{ hosts: ['teamhash1.ts.example.com'], secretName: 'ts-wildcard' }])
+        assert.deepEqual(updated.metadata.annotations, { a: 'b' })
+    })
+
+    await t.test('leaves an ingress that already matches untouched', async () => {
+        const { api, calls, context } = fakeCluster({ tlsSecretName: 'ts-wildcard' })
+        await k8sCreate(context, database)
+        await api.reconcileTimeseriesIngresses()
+        assert.equal(calls.replace, 0)
+    })
+
+    await t.test('creates a missing ingress and keeps going when one server fails', async () => {
+        const { api, ingresses, context, warnings } = fakeCluster({})
+        const create = context.k8sNetApi.createNamespacedIngress
+        context.k8sNetApi.createNamespacedIngress = async (args) => {
+            if (args.body.metadata.name === 'ts-teamhash1') throw new Error('forbidden')
+            return create(args)
+        }
+        await api.reconcileTimeseriesIngresses()
+        assert.ok(ingresses.has('ts-teamhash2'))
+        assert.match(warnings[0], /team TeamHash1: forbidden/)
+    })
+
+    // The Ingress as createTimeseriesDatabase leaves it, without running a full create
+    async function k8sCreate (context, db) {
+        const options = resources.resolveOptions(context.options, context.app.config.domain, context.app.config.base_url)
+        await context.k8sNetApi.createNamespacedIngress({ namespace: options.namespace, body: resources.ingress(db, options) })
+    }
+})
