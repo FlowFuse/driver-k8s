@@ -118,6 +118,17 @@ test('exposes only the external endpoint', () => {
     })
 })
 
+test('uses wss when the base URL is https and ws when it is http', () => {
+    const secure = resources.resolveOptions({}, 'example.com', 'https://forge.example.com')
+    assert.deepEqual(resources.endpoints(database, secure), {
+        external: { protocol: 'wss', host: 'teamhash1.ts.example.com', port: 443 }
+    })
+    const plain = resources.resolveOptions({}, 'example.com', 'http://forge.example.com')
+    assert.deepEqual(resources.endpoints(database, plain), {
+        external: { protocol: 'ws', host: 'teamhash1.ts.example.com', port: 80 }
+    })
+})
+
 test('omits optional settings that are not configured', () => {
     const minimal = resources.resolveOptions({}, 'example.com')
     assert.equal(resources.persistentVolumeClaim(database, minimal, size).spec.storageClassName, undefined)
