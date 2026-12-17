@@ -1,3 +1,16 @@
+#### 3.4.0: Release
+
+ - Bump @aws-sdk/client-efs from 3.1185.0 to 3.1189.0 (#457)
+ - Bump ws from 8.21.0 to 8.23.1 (#452)
+ - Bump @aws-sdk/client-efs from 3.1179.0 to 3.1185.0 (#451)
+ - Bump JS-DevTools/npm-publish from 4.1.5 to 4.1.6 (#450)
+ - Bump actions/setup-node from 7.1.0 to 7.2.0 (#449)
+ - Bump minimatch from 11.0.9 to 11.0.10 (#446)
+ - Bump cross-spawn from 7.0.6 to 7.1.2 (#445)
+ - fix: Customhostname delete resources (#441)
+ - Bump the dev-dependencies group across 1 directory with 2 updates (#420)
+ - Bump @aws-sdk/client-efs from 3.1175.0 to 3.1179.0 (#443)
+
 #### 3.3.2: Release
 
 
