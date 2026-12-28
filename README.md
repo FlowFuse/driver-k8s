@@ -71,6 +71,35 @@ AWS EKS specific annotation for ALB Ingress. or `openshift` to allow running on 
 - `service.type` Type of service to create for the editor (allowed `ClusterIP` or `NodePort`, default `ClusterIP`)
 - `schedulerName` name of the custom Kubernetes scheduler to use for Project Pods and MQTT agent Pods (default not set, uses default Kubernetes scheduler)
 
+### Time-series databases
+
+The driver can run one QuestDB server per team for the FlowFuse time-series feature.
+Each server gets a Secret, PersistentVolumeClaim, Deployment, Service and Ingress named `ts-<id>`, where `<id>` is the lowercased team hashid, in a namespace of its own.
+The Ingress routes every path of `<id>.<domain>` to the server, and instances and devices reach it only through that host.
+PGWire and TCP ILP are disabled on the servers.
+
+These settings go under `driver.options.timeseries`:
+
+- `domain` servers are exposed on `<id>.<domain>` (default `ts.` followed by the instance base domain)
+- `image` the QuestDB image new servers run (default `questdb/questdb:10.2.0`)
+- `size` the size of every server, `{ cpu, memory, storage }` where `storage` is the data volume (default `{ cpu: 1, memory: 2Gi, storage: 20Gi }`)
+- `namespace` the namespace the servers run in, it must already exist (default `flowfuse-timeseries`)
+- `storageClass` StorageClass for the data volumes (default not set, uses the cluster default)
+- `ingressClass` IngressClass for the servers (default not set)
+- `ingressAnnotations` extra Ingress annotations (default not set)
+- `tlsSecretName` TLS Secret for the Ingress, it must exist in the time-series namespace (default not set)
+- `nodeSelector` node selector for the server pods (default not set)
+- `tolerations` tolerations for the server pods (default not set)
+- `readyTimeout` how long to wait for a server to answer `/ping`, in ms (default 300000)
+
+The FlowFuse service account needs these permissions in the time-series namespace:
+
+| apiGroups | resources | verbs |
+|---|---|---|
+| `""` | `secrets`, `persistentvolumeclaims`, `services` | `create`, `get`, `update`, `delete` |
+| `apps` | `deployments` | `create`, `get`, `list`, `update`, `delete` |
+| `networking.k8s.io` | `ingresses` | `create`, `get`, `delete` |
+
 Expects to pick up K8s credentials from the environment
 
 ### Configuration via environment variables

@@ -4,7 +4,7 @@
     "description": "Kubernetes driver for FlowFuse",
     "main": "kubernetes.js",
     "scripts": {
-        "test": "echo \"Error: no test specified\" && exit 1",
+        "test": "node --test",
         "lint": "eslint -c eslint.config.mjs ",
         "lint:fix": "eslint -c eslint.config.mjs --fix"
     },
